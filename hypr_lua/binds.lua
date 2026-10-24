@@ -40,7 +40,7 @@ hl.define_submap("screenshots", "reset", function()
 		hl.dsp.exec_cmd(string.format("uwsm app -- %s && hyprshot -z -s -o /tmp/ocr -m region -- ocr_image.sh", reset))
 	)
 	-- Monitor
-	hl.bind(" + O", hl.dsp.exec_cmd(string.format("uwsm app -- %s && hyprshot -z -m output", reset)))
+	hl.bind("O", hl.dsp.exec_cmd(string.format("uwsm app -- %s && hyprshot -z -m output", reset)))
 	hl.bind(
 		main_mod .. " + O",
 		hl.dsp.exec_cmd(string.format("uwsm app -- %s && hyprshot -z -s -o /tmp/ocr -m output -- ocr_image.sh", reset))
