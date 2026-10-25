@@ -188,21 +188,42 @@ hl.on("window.open", function(win)
 	hl.dispatch(hl.dsp.window.move(target))
 end)
 
+-- list of matching rules for windows that should tear
+local tearing_list = {
+	{ initial_title = minecraft_initial_title },
+	-- Gmod
+	{ class = "steam_app_4000" },
+	-- Stalker 2
+	{ class = "steam_app_1643320" },
+	-- CS2
+	{ class = "cs2" },
+	-- Planetary Annihilation Titans
+	{ class = "steam_app_386070" },
+}
+
+for _, matching_rule in ipairs(tearing_list) do
+	hl.window_rule({
+		match = matching_rule,
+		immediate = true,
+		tag = "+tearing",
+	})
+end
 
 -- NOTE: this is necessary because of a kernel limitation: https://github.com/hyprwm/Hyprland/pull/10020#issuecomment-3094396984
+local tearing_notif_timeout = 4000
 hl.on("window.open", function(win)
 	-- enable tearing if there's a tearable window
 	if utils.lcontains(win.tags, "tearing*") then
-		hl.notification.create({ text = win.title .. " asks for tearing!", timeout = 4000 })
+		hl.notification.create({ text = win.title .. " asks for tearing!", timeout = tearing_notif_timeout })
 		hl.config({
 			general = {
-				allow_tearing = true
+				allow_tearing = true,
 			},
 			render = {
 				async_commit = false,
-				direct_scanout = 0
+				direct_scanout = 0,
 			},
-			cursor = { no_hardware_cursors = 1 }
+			cursor = { no_hardware_cursors = 1 },
 		})
 	end
 end)
@@ -213,16 +234,21 @@ hl.on("window.close", function(win)
 		local windows = hl.get_windows({ tag = "tearing*" })
 		-- the window has not been destroyed yet
 		if #windows == 1 then
-			hl.notification.create({ text = "No more windows ask for tearing!", timeout = 4000 })
+			hl.notification.create({ text = "No more windows ask for tearing!", timeout = tearing_notif_timeout })
 			hl.config({
 				general = {
-					allow_tearing = false
+					allow_tearing = false,
 				},
 				render = {
 					async_commit = true,
-					direct_scanout = 2
+					direct_scanout = 2,
 				},
-				cursor = { no_hardware_cursors = 0 }
+				cursor = { no_hardware_cursors = 0 },
+			})
+		else
+			hl.notification.create({
+				text = #windows .. " windows still ask for tearing!",
+				timeout = tearing_notif_timeout,
 			})
 		end
 	end
