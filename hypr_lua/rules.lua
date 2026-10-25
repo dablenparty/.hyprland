@@ -162,17 +162,32 @@ hl.window_rule({
 	sync_fullscreen = true,
 })
 
-hl.window_rule({
-	match = { initial_title = minecraft_initial_title },
-	immediate = true,
-	tag = "+tearing"
-})
+-- moves the popups to the same monitor + workspace as the main makemkv window
+hl.on("window.open", function(win)
+	if win.initial_class ~= "makemkv" or win.initial_title ~= "MakeMKV BETA popup" then
+		return
+	end
 
-hl.window_rule({
-	match = { class = "cs2" },
-	immediate = true,
-	tag = "+tearing"
-})
+	local makemkv_wins = hl.get_windows({ class = "makemkv", title = "MakeMKV BETA" })
+	if makemkv_wins == nil or #makemkv_wins == 0 then
+		return
+	end
+
+	local main_makemkv_win = makemkv_wins[1]
+
+	local target = { window = win, follow = false }
+
+	if main_makemkv_win.monitor then
+		target["monitor"] = main_makemkv_win.monitor
+	end
+
+	if main_makemkv_win.workspace then
+		target["workspace"] = main_makemkv_win.workspace
+	end
+
+	hl.dispatch(hl.dsp.window.move(target))
+end)
+
 
 -- NOTE: this is necessary because of a kernel limitation: https://github.com/hyprwm/Hyprland/pull/10020#issuecomment-3094396984
 hl.on("window.open", function(win)
