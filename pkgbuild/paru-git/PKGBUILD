@@ -2,7 +2,7 @@
 # and: https://aur.archlinux.org/cgit/aur.git/tree/PKGBUILD?h=paru-git
 _pkgname=paru
 pkgname="$_pkgname-git"
-pkgver=2.1.0.r67.g9ac3578
+pkgver=2.1.0.r68.g7830fac
 pkgrel=1
 pkgdesc='Feature packed AUR helper'
 url='https://github.com/morganamilo/paru'
@@ -17,6 +17,7 @@ depends=(
 )
 makedepends=(
   cargo
+  rustup
 )
 optdepends=(
   'bat: colored pkgbuild printing'
@@ -30,12 +31,13 @@ pkgver() {
   cd "$srcdir/$_pkgname" || exit
 
   # Git, tags available
-  printf "%s" "${ git describe --long --tags --abbrev=7 | sed 's/^v//;s/\([^-]*-g\)/r\1/;s/-/./g'; }"
+  printf "%s" "${ git describe --long --tags --abbrev=7 | sed 's/^v//;s/\([^-]*-g\)/r\1/;s/-/./g';}"
 }
 
 prepare() {
   cd "$srcdir/$_pkgname" || exit
 
+  rustup default stable
   cargo update alpm alpm-utils
   cargo fetch --locked --target "$(rustc -vV | sed -n 's|host: ||p')"
 }
@@ -43,8 +45,8 @@ prepare() {
 build() {
   cd "$srcdir/$_pkgname" || exit
 
-  if pacman -T pacman-git > /ev/null; then
-  _features+="git,"
+  if pacman -T pacman-git >/ev/null; then
+    _features+="git,"
   fi
 
   if [[ $CARCH != x86_64 ]]; then
