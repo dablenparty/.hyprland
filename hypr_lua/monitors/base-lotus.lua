@@ -2,6 +2,8 @@ hl.config({
 	cursor = {
 		default_monitor = "desc:Samsung Electric Company LC27G7xT H4ZTB01524",
 		no_hardware_cursors = 0,
+		warp_on_change_workspace = 1,
+		warp_on_monitor_change = 1,
 	},
 
 	misc = {
