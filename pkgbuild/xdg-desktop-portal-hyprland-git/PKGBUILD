@@ -2,7 +2,7 @@
 
 _pkgname="xdg-desktop-portal-hyprland"
 pkgname="$_pkgname-git"
-pkgver=1.4.1.r7.ge87ae78
+pkgver=1.4.1.r10.g167adef
 pkgrel=1
 pkgdesc="xdg-desktop-portal backend for Hyprland"
 arch=('x86_64' 'aarch64')
@@ -11,6 +11,7 @@ license=('BSD-3-Clause')
 
 depends=(
   hyprlang-git
+  hyprtoolkit-git
   hyprutils-git
   libdrm
   libinih
