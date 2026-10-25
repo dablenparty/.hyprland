@@ -272,7 +272,7 @@ hl.window_rule({
 
 hl.window_rule({
 	name = "discord",
-	match = { class = "discord", initial_title = "Discord" },
+	match = { class = "[dD]iscord", initial_class = "[dD]iscord" },
 
 	-- TODO: multiple special workspaces
 	workspace = "special:music",
