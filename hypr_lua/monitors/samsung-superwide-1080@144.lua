@@ -4,6 +4,7 @@ hl.monitor({
 	position = "-1920x-1080",
 	scale = "1.00",
 	transform = 0,
+	bitdepth = 10,
 	supports_wide_color = 1,
 	supports_hdr = 1,
 })
