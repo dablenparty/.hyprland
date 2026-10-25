@@ -20,6 +20,13 @@ is_hyprland() {
   return $?
 }
 
+# shadow it with a check
+hyprctl() {
+  if is_hyprland; then
+    command hyprctl "$@"
+  fi
+}
+
 if (($# < 1)); then
   print_help 1>&2
   exit 2
@@ -27,7 +34,7 @@ fi
 
 declare -A all_monitors
 for file in $hyprconf_dir/monitors/*.lua; do
-  mon_name="$file:t:r"
+  mon_name="${file:t:r}"
   if [[ $mon_name == "active" ]]; then
     continue
   fi
@@ -46,9 +53,7 @@ enable)
   fi
   # enable
   echo "require(\"monitors.$monitor\")" >>"$hyprconf_dir/monitors/active.lua"
-  if is_hyprland; then
-    hyprctl reload
-  fi
+  hyprctl reload
   ;;
 disable)
   if ! check_enabled "$monitor"; then
@@ -56,9 +61,7 @@ disable)
     exit 0
   fi
   sed -Ei --follow-symlinks "/$monitor/d" "$hyprconf_dir/monitors/active.lua"
-  if is_hyprland; then
-    hyprctl reload
-  fi
+  hyprctl reload
   ;;
 primary)
   if [[ -z "$monitor" ]]; then
@@ -88,9 +91,7 @@ primary)
   ;;
 reload)
   mon.zsh disable "$monitor" && mon.zsh enable "$monitor"
-  if is_hyprland; then
-    hyprctl reload
-  fi
+  hyprctl reload
   ;;
 rotate)
   monitor_conf=${all_monitors["$monitor"]}
@@ -105,9 +106,7 @@ rotate)
   fi
   sed -Ei --follow-symlinks "$sed_cmd" "$monitor_conf"
 
-  if is_hyprland; then
-    hyprctl reload
-  fi
+  hyprctl reload
   ;;
 *)
   printf "error: unknown command '%s'\n" "$cmd"
