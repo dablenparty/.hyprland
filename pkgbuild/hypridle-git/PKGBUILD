@@ -1,18 +1,28 @@
 _pkgname="hypridle"
 pkgname="$_pkgname-git"
-pkgver=0.1.7.r2.gf3d1f3b
+pkgver=0.1.8.r9.g4dc3760
 pkgrel=1
 pkgdesc="Hyprland utilities library used across the ecosystem"
 arch=('x86_64' 'aarch64')
 url="https://github.com/hyprwm/hypridle"
 license=('BSD-3-Clause')
 depends=(
-  gcc-libs
+  'sdbus-cpp>=2.0.0' libsdbus-c++.so
   glibc
   hyprlang-git libhyprlang.so
   hyprutils-git libhyprutils.so
   hyprwayland-scanner-git
-  'sdbus-cpp>=2.0.0' libsdbus-c++.so
+  libasan
+  libatomic
+  libgcc
+  libgfortran
+  libgomp
+  liblsan
+  libobjc
+  libquadmath
+  libstdc++
+  libtsan
+  libubsan
   wayland libwayland-client.so
   wayland-protocols
 )
@@ -29,7 +39,7 @@ sha256sums=('SKIP')
 pkgver() {
   cd "$srcdir/$_pkgname" || exit 1
 
-  printf "%s" "${ git describe --long --tags --abbrev=7 | sed 's/^v//;s/\([^-]*-g\)/r\1/;s/-/./g'; }"
+  printf "%s" "${ git describe --long --tags --abbrev=7 | sed 's/^v//;s/\([^-]*-g\)/r\1/;s/-/./g';}"
 }
 
 prepare() {

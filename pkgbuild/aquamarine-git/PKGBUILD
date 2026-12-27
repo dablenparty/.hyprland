@@ -1,21 +1,31 @@
 _pkgname="aquamarine"
 pkgname="$_pkgname-git"
-pkgver=0.14.0.r4.gcf45416
+pkgver=0.16.0.r62.g2148de7
 pkgrel=1
 pkgdesc="Aquamarine is a very light linux rendering backend library"
 arch=('x86_64' 'aarch64')
 url="https://github.com/hyprwm/$_pkgname"
 license=('BSD-3-Clause')
 depends=(
+  'libinput>=1.26.0'
   egl-gbm
-  gcc-libs
   glibc
   hyprutils-git libhyprutils.so
   hyprwayland-scanner-git
+  libasan
+  libatomic
   libdisplay-info libdisplay-info.so
   libdrm
+  libgcc
+  libgfortran
   libglvnd libEGL.so libGLESv2.so
-  'libinput>=1.26.0'
+  libgomp
+  liblsan
+  libobjc
+  libquadmath
+  libstdc++
+  libtsan
+  libubsan
   mesa
   opengl-driver
   pixman
