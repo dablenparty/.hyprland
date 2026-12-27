@@ -1,6 +1,6 @@
 _pkgname=hyprland
 pkgname="${_pkgname}-git"
-pkgver=0.56.0.r190.g1b85c7a
+pkgver=0.57.0.r579.g264cd9e
 pkgrel=1
 pkgdesc="Hyprland provides the latest Wayland features, dynamic tiling, all the eyecandy, powerful plugins and much more, while still being lightweight and responsive"
 arch=(x86_64)
@@ -18,6 +18,8 @@ depends=(
   hyprland-guiutils-git
   hyprlang-git libhyprlang.so
   hyprpolkitagent-git
+  hyprtoolkit-git libhyprtoolkit.so
+  hyprtoolkit-lua-git
   hyprutils-git libhyprutils.so
   hyprwayland-scanner-git
   hyprwire-git libhyprwire.so
@@ -109,13 +111,13 @@ backup=(
   usr/share/xdg-desktop-portal/hyprland-portals.conf
   usr/share/wayland-sessions/hyprland.desktop
   usr/share/wayland-sessions/hyprland-uwsm.desktop
-  )
+)
 
 pkgver() {
   cd "$srcdir/$_pkgname" || exit
 
   # Git, tags available
-  printf "%s" "${ git describe --long --tags --abbrev=7 | sed 's/^v//;s/\([^-]*-g\)/r\1/;s/-/./g'; }"
+  printf "%s" "${ git describe --long --tags --abbrev=7 | sed 's/^v//;s/\([^-]*-g\)/r\1/;s/-/./g';}"
 }
 
 prepare() {
@@ -128,17 +130,28 @@ prepare() {
   git config submodule.tracy.url "file://$srcdir/subprojects/tracy"
 
   git -c protocol.file.allow=always submodule update
+
+  cmake --no-warn-unused-cli \
+    -DCMAKE_BUILD_TYPE=Release \
+    -DCMAKE_INSTALL_PREFIX=/usr \
+    -DCMAKE_INSTALL_MANDIR=/usr/share/man \
+    -B build \
+    -S .
+
 }
 
 build() {
   cd "$srcdir/$_pkgname" || exit
 
   # NOTE: make all = 'make clean && make release'
-  make all PREFIX=/usr
+  # make all PREFIX=/usr
+  cmake --build ./build --config Release --target all -j"$(nproc 2>/dev/null || getconf NPROCESSORS_CONF)"
 }
 
 package() {
   cd "$srcdir/$_pkgname" || exit
-  make DESTDIR="$pkgdir" install
+
+  # make DESTDIR="$pkgdir" install
+  DESTDIR="$pkgdir" cmake --install ./build
   install -Dm0644 LICENSE -t "$pkgdir/usr/share/licenses/${pkgname}/"
 }

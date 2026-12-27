@@ -1,0 +1,72 @@
+# Modified from: https://aur.archlinux.org/cgit/aur.git/tree/PKGBUILD?h=hyprtoolkit-git
+
+_pkgname="hyprtoolkit-lua"
+pkgname="$_pkgname-git"
+pkgver=0.1.0.r35.g5f9dbf0
+pkgrel=1
+pkgdesc="Hyprtoolkit Lua bindings"
+arch=('x86_64' 'aarch64')
+url="https://github.com/hyprwm/$_pkgname"
+license=('BSD-3-Clause')
+
+depends=(
+  glibc
+  hyprtoolkit-git libhyprtoolkit.so
+  libdrm
+  lua
+  libasan
+  libatomic
+  libgcc
+  libgfortran
+  libgomp
+  liblsan
+  libobjc
+  libquadmath
+  libstdc++
+  libtsan
+  libubsan
+  pkgconf
+)
+makedepends=(
+  abseil-cpp
+  cmake
+  git
+  ninja
+)
+provides=("$_pkgname=${pkgver%%.r*}" "hyprtoolkit.so")
+conflicts=("$_pkgname")
+source=("git+$url.git")
+sha256sums=('SKIP')
+
+pkgver() {
+  cd "$srcdir/$_pkgname" || exit
+
+  printf "%s" "${ git describe --long --tags --abbrev=7 | sed 's/^v//;s/\([^-]*-g\)/r\1/;s/-/./g';}"
+}
+
+prepare() {
+  cd "$srcdir/$_pkgname" || exit
+
+  local cmake_options=(
+    -B build
+    -S .
+    -G Ninja
+    -W no-dev
+    -D CMAKE_BUILD_TYPE=Release
+    -D CMAKE_INSTALL_PREFIX=/usr
+  )
+  cmake "${cmake_options[@]}"
+}
+
+build() {
+  cd "$srcdir/$_pkgname" || exit
+
+  cmake --build build
+}
+
+package() {
+  cd "$srcdir/$_pkgname" || exit
+
+  DESTDIR="$pkgdir" cmake --install build
+  install -Dm644 "$srcdir/$_pkgname/LICENSE" -t "$pkgdir/usr/share/licenses/$pkgname/"
+}
