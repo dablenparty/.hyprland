@@ -33,7 +33,7 @@ makedepends=(
   git
   ninja
 )
-provides=("$_pkgname=${pkgver%%.r*}" "hyprtoolkit.so")
+provides=("$_pkgname=${pkgver%%.r*}")
 conflicts=("$_pkgname")
 source=("git+$url.git")
 sha256sums=('SKIP')
