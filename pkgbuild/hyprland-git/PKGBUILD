@@ -19,6 +19,7 @@ depends=(
   hyprlang-git libhyprlang.so
   hyprpolkitagent-git
   hyprtoolkit-git libhyprtoolkit.so
+  hyprtoolkit-lua-git
   hyprutils-git libhyprutils.so
   hyprwayland-scanner-git
   hyprwire-git libhyprwire.so
